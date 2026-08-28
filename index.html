@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no">
+<title>Feliz Aniversario</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,600&family=Dancing+Script:wght@600;700&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --black:#050507;
+    --gold-1:#f4d580;
+    --gold-2:#d9a441;
+    --gold-3:#8a5a1f;
+    --pink:#ff6fa0;
+    --pink-deep:#e0447a;
+    --teal-1:#08211f;
+    --teal-2:#123f3d;
+    --card-radius:22px;
+  }
+  *{box-sizing:border-box;}
+  html,body{
+    margin:0;padding:0;height:100%;
+    background:var(--black);
+    font-family:'Poppins',sans-serif;
+    color:#f3ece0;
+    overflow:hidden;
+    -webkit-tap-highlight-color:transparent;
+  }
+  #stars-bg{
+    position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;
+  }
+  .star{
+    position:absolute;background:#fff;border-radius:50%;
+    animation:twinkle 3s ease-in-out infinite;
+  }
+  @keyframes twinkle{0%,100%{opacity:.15}50%{opacity:1}}
+
+  #app{
+    position:relative;z-index:1;
+    width:100%;height:100vh;
+    overflow:hidden;
+  }
+  .screen{
+    position:absolute;inset:0;
+    display:flex;flex-direction:column;
+    align-items:center;justify-content:center;
+    padding:24px;
+    opacity:0;pointer-events:none;
+    transform:scale(.97);
+    transition:opacity .7s ease, transform .7s ease;
+  }
+  .screen.active{
+    opacity:1;pointer-events:auto;transform:scale(1);
+  }
+
+  h1{font-family:'Playfair Display',serif;margin:0 0 6px;}
+  p{margin:0;}
+
+  /* ---------- SCRATCH CARD ---------- */
+  .scratch-wrap{
+    position:relative;
+    width:min(78vw,320px);
+    height:min(78vw,320px)*1.4;
+    aspect-ratio:5/7;
+    border-radius:var(--card-radius);
+    box-shadow:0 25px 60px rgba(0,0,0,.6), 0 0 0 1px rgba(255,255,255,.05);
+  }
+  .scratch-content{
+    position:absolute;inset:0;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    text-align:center;padding:20px;
+    z-index:3;pointer-events:none;
+  }
+  .scratch-content h1{
+    color:#fffaf0;font-size:1.55rem;letter-spacing:.3px;
+    text-shadow:0 2px 10px rgba(0,0,0,.35);
+  }
+  .scratch-content p{
+    color:rgba(255,255,255,.85);font-size:.8rem;letter-spacing:1px;
+    text-transform:uppercase;
+  }
+  #scratchCanvas{
+    position:absolute;inset:0;width:100%;height:100%;
+    border-radius:var(--card-radius);
+    z-index:2;touch-action:none;cursor:grab;
+    pointer-events:auto;
+  }
+  .scratch-hint{
+    margin-top:22px;font-size:.75rem;color:rgba(255,255,255,.4);
+    letter-spacing:1px;text-transform:uppercase;
+  }
+
+  /* ---------- LOCK SCREEN ---------- */
+  .lock-card{
+    width:min(85vw,320px);
+    text-align:center;
+    background:linear-gradient(180deg, rgba(20,10,20,.55), rgba(10,6,14,.55));
+    border:1px solid rgba(255,255,255,.08);
+    border-radius:26px;
+    padding:34px 24px 28px;
+    backdrop-filter:blur(6px);
+  }
+  .lock-card.shake{animation:shake .55s ease;}
+  @keyframes shake{
+    0%,100%{transform:translateX(0);}
+    20%{transform:translateX(-10px);}
+    40%{transform:translateX(9px);}
+    60%{transform:translateX(-6px);}
+    80%{transform:translateX(5px);}
+  }
+  .lock-icon{
+    width:52px;height:52px;border-radius:50%;
+    background:radial-gradient(circle at 35% 30%, var(--gold-1), var(--gold-3));
+    display:flex;align-items:center;justify-content:center;
+    margin:0 auto 16px;font-size:1.4rem;
+    box-shadow:0 6px 20px rgba(217,164,65,.35);
+  }
+  .lock-card h1{font-size:1.35rem;color:#fdf6ea;}
+  .lock-card .sub{font-size:.78rem;color:rgba(255,255,255,.55);margin-bottom:20px;}
+  .dots{display:flex;gap:14px;justify-content:center;margin-bottom:26px;}
+  .dot{
+    width:16px;height:16px;border-radius:50%;
+    border:1.5px solid rgba(255,255,255,.35);
+    display:flex;align-items:center;justify-content:center;
+    font-size:12px;color:var(--pink);
+    transition:all .2s ease;
+  }
+  .dot.filled{
+    border-color:var(--pink);
+    background:rgba(255,111,160,.12);
+  }
+  .dot.filled::after{content:"❤";}
+  .keypad{
+    display:grid;grid-template-columns:repeat(3,1fr);gap:14px;
+  }
+  .key{
+    width:100%;aspect-ratio:1;border-radius:50%;
+    border:1px solid rgba(255,255,255,.12);
+    background:rgba(255,255,255,.04);
+    color:#f3ece0;font-size:1.15rem;font-family:'Poppins',sans-serif;
+    display:flex;align-items:center;justify-content:center;
+    cursor:pointer;transition:background .15s ease, transform .1s ease;
+  }
+  .key:active{transform:scale(.92);background:rgba(255,111,160,.18);}
+  .key-empty{visibility:hidden;pointer-events:none;}
+  .key-back{font-size:1rem;color:rgba(255,255,255,.6);border:none;background:transparent;}
+  .error-msg{
+    min-height:18px;margin-top:16px;font-size:.75rem;color:#ff8fa3;letter-spacing:.3px;
+  }
+
+  /* ---------- WARP ---------- */
+  #screen-warp{padding:0;}
+  #warpCanvas{position:absolute;inset:0;width:100%;height:100%;}
+
+  /* ---------- FINAL CARD ---------- */
+  .final-card{
+    width:min(92vw,760px);
+    max-height:88vh;
+    overflow:auto;
+    display:grid;grid-template-columns:1.3fr 1fr;
+    gap:0;
+    background:linear-gradient(135deg, var(--teal-1), var(--teal-2) 65%, #0a2b2a);
+    border-radius:24px;
+    box-shadow:0 30px 70px rgba(0,0,0,.55);
+    border:1px solid rgba(255,255,255,.06);
+  }
+  .final-left{padding:38px 34px;}
+  .final-left h1{
+    color:var(--pink);font-size:2rem;font-style:italic;font-weight:600;
+    margin-bottom:16px;
+  }
+  .final-left p{
+    color:rgba(240,235,225,.85);font-size:.92rem;line-height:1.65;
+    margin-bottom:14px;
+  }
+  .final-signature{
+    font-family:'Dancing Script',cursive;
+    color:var(--pink);font-size:1.7rem;font-weight:700;
+    margin-top:20px;line-height:1.3;
+  }
+  .final-right{
+    padding:38px 30px;
+    border-left:1px solid rgba(255,255,255,.08);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    text-align:center;
+  }
+  .final-right h2{
+    font-family:'Playfair Display',serif;color:var(--pink-deep);
+    font-size:1.05rem;margin-bottom:6px;
+  }
+  .final-right .sub{font-size:.72rem;color:rgba(255,255,255,.5);margin-bottom:16px;font-style:italic;}
+  .qr-wrap{
+    position:relative;width:150px;height:150px;background:#fff;border-radius:12px;
+    padding:8px;box-shadow:0 10px 30px rgba(0,0,0,.35);
+  }
+  .qr-wrap img{width:100%;height:100%;display:block;border-radius:6px;}
+  .qr-heart{
+    position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+    width:26px;height:26px;background:#fff;border-radius:50%;
+    display:flex;align-items:center;justify-content:center;
+    color:var(--pink-deep);font-size:15px;
+    box-shadow:0 0 0 3px #fff;
+  }
+  @media (max-width:640px){
+    .final-card{grid-template-columns:1fr;}
+    .final-right{border-left:none;border-top:1px solid rgba(255,255,255,.08);}
+  }
+
+  /* accessibility */
+  @media (prefers-reduced-motion: reduce){
+    .star, .screen, .key{animation:none !important;transition:none !important;}
+  }
+  .key:focus-visible, .qr-wrap:focus-visible{outline:2px solid var(--pink);outline-offset:2px;}
+</style>
+</head>
+<body>
+
+<div id="stars-bg"></div>
+
+<div id="app">
+
+  <!-- 1. TARJETA PARA RASCAR -->
+  <section id="screen-scratch" class="screen active">
+    <div class="scratch-wrap">
+      <div class="scratch-content">
+        <h1>Feliz Aniversario</h1>
+        <p>Rasca con cuidado...</p>
+      </div>
+      <canvas id="scratchCanvas"></canvas>
+    </div>
+    <div class="scratch-hint">Usa tu dedo o el mouse para rascar</div>
+  </section>
+
+  <!-- 2. PANTALLA DE CONTRASEÑA -->
+  <section id="screen-lock" class="screen">
+    <div class="lock-card" id="lockCard">
+      <div class="lock-icon">🔒</div>
+      <h1>Abre mi corazón</h1>
+      <p class="sub">Ingresa el año de nuestra fecha especial</p>
+      <div class="dots" id="dots">
+        <span class="dot"></span>
+        <span class="dot"></span>
+        <span class="dot"></span>
+        <span class="dot"></span>
+      </div>
+      <div class="keypad" id="keypad">
+        <button class="key" data-num="1">1</button>
+        <button class="key" data-num="2">2</button>
+        <button class="key" data-num="3">3</button>
+        <button class="key" data-num="4">4</button>
+        <button class="key" data-num="5">5</button>
+        <button class="key" data-num="6">6</button>
+        <button class="key" data-num="7">7</button>
+        <button class="key" data-num="8">8</button>
+        <button class="key" data-num="9">9</button>
+        <button class="key key-empty"></button>
+        <button class="key" data-num="0">0</button>
+        <button class="key key-back" id="backspace">⌫</button>
+      </div>
+      <p class="error-msg" id="errorMsg"></p>
+    </div>
+  </section>
+
+  <!-- 3. TRANSICION "VIAJE EN EL TIEMPO" -->
+  <section id="screen-warp" class="screen">
+    <canvas id="warpCanvas"></canvas>
+  </section>
+
+  <!-- 4. CARTA FINAL -->
+  <section id="screen-final" class="screen">
+    <div class="final-card">
+      <div class="final-left">
+        <h1 id="finalTitle">Mi Princesa,</h1>
+        <p id="finalMsg1">Hoy es un dia especial para nosotros ya otro aniversario mas juntos juntos como esposos y con 3 niños hermosos estamos juntos como familia.</p>
+        <p id="finalMsg2">Feliz dia mi niña hermosa ya se que hemos tenidos muchos problemas pero aun aqui estamos juntos y seguiremos juntos mas tiempo por que estamos casados y llegaremos a viejitos juntos muack mi princesa hermosa eres mi todo mi mundo entero , talvez no he sido el mejor esposo pero yo te amo de verdad y siempre te amare y lo unico que busco es que me ames y lo desmuestres perdon por molestarme contigo tanto nunca dudes de mi amor yo por ti  hago lo que sea eres mi niña mi esposita mi mundo y recuerda que soy tuyo para siempre y tu eres mia mi mujer muack.</p>
+        <div class="final-signature" id="finalSignature">Feliz Aniversario,<br>Con todo mi amor</div>
+      </div>
+      <div class="final-right">
+        <h2>Nuestra Canción</h2>
+        <p class="sub">Escanea este código:</p>
+        <div class="qr-wrap">
+          <img id="qrImg" src="" alt="Código QR de nuestra canción">
+          <div class="qr-heart">❤</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<script>
+/*PERSONALIZA TU CARTA AQUÍ */
+const CONFIG = {
+  // Contraseña de 4 dígitos (por ejemplo el año de su fecha especial)
+  password: "0818",
+
+  // Textos de la carta final
+  finalTitle: "Mi Amor,",
+  finalMsg1: "Hoy es un dia especial para nosotros ya otro aniversario mas juntos juntos como esposos y con 3 niños hermosos estamos juntos como familia.",
+  finalMsg2: "Feliz dia mi niña hermosa ya se que hemos tenidos muchos problemas pero aun aqui estamos juntos y seguiremos juntos mas tiempo por que estamos casados y llegaremos a viejitos juntos muack mi princesa hermosa eres mi todo mi mundo entero , talvez no he sido el mejor esposo pero yo te amo de verdad y siempre te amare y lo unico que busco es que me ames y lo desmuestres perdon por molestarme contigo tanto nunca dudes de mi amor yo por ti  hago lo que sea eres mi niña mi esposita mi mundo y recuerda que soy tuyo para siempre y tu eres mia mi mujer muack.",
+  finalSignature: "Feliz Aniversario,<br>Con todo mi amor",
+
+  // Enlace de la canción (Spotify, YouTube, etc.) — se convierte en QR automáticamente
+  songUrl: "https://open.spotify.com/intl-es/track/2QjOHCTQ1Jl3zawyYOpxh6?si=16a0b59f5cd84e46"
+};
+
+// Aplica los textos configurados
+document.getElementById('finalTitle').textContent = CONFIG.finalTitle;
+document.getElementById('finalMsg1').textContent = CONFIG.finalMsg1;
+document.getElementById('finalMsg2').textContent = CONFIG.finalMsg2;
+document.getElementById('finalSignature').innerHTML = CONFIG.finalSignature;
+document.getElementById('qrImg').src =
+  "https://api.qrserver.com/v1/create-qr-code/?size=260x260&margin=0&data=" + encodeURIComponent(CONFIG.songUrl);
+
+/* ---------- ESTRELLAS DE FONDO ---------- */
+(function createStars(){
+  const wrap = document.getElementById('stars-bg');
+  const count = 130;
+  for(let i=0;i<count;i++){
+    const s = document.createElement('div');
+    s.className = 'star';
+    s.style.left = Math.random()*100 + '%';
+    s.style.top = Math.random()*100 + '%';
+    const size = Math.random()*2 + 1;
+    s.style.width = size + 'px';
+    s.style.height = size + 'px';
+    s.style.animationDelay = (Math.random()*4) + 's';
+    s.style.animationDuration = (Math.random()*3 + 2) + 's';
+    wrap.appendChild(s);
+  }
+})();
+
+/* ---------- CAMBIO DE PANTALLA ---------- */
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+/* ---------- TARJETA PARA RASCAR ---------- */
+const scratchCanvas = document.getElementById('scratchCanvas');
+const sctx = scratchCanvas.getContext('2d');
+let scratching = false;
+let revealed = false;
+let lastCheck = 0;
+
+function sizeScratchCanvas(){
+  const rect = scratchCanvas.getBoundingClientRect();
+  scratchCanvas.width = rect.width;
+  scratchCanvas.height = rect.height;
+  drawGoldLayer();
+}
+
+function drawGoldLayer(){
+  const w = scratchCanvas.width, h = scratchCanvas.height;
+  const grad = sctx.createLinearGradient(0, 0, w, h);
+  grad.addColorStop(0, '#f4d580');
+  grad.addColorStop(0.45, '#d9a441');
+  grad.addColorStop(1, '#8a5a1f');
+  sctx.globalCompositeOperation = 'source-over';
+  sctx.fillStyle = grad;
+  sctx.fillRect(0, 0, w, h);
+
+  // textura tipo lámina de oro
+  for(let i=0;i<260;i++){
+    sctx.fillStyle = `rgba(255,255,255,${Math.random()*0.07})`;
+    const rw = Math.random()*40+8;
+    sctx.fillRect(Math.random()*w, Math.random()*h, rw, rw*0.25);
+  }
+  for(let i=0;i<180;i++){
+    sctx.fillStyle = `rgba(0,0,0,${Math.random()*0.05})`;
+    sctx.fillRect(Math.random()*w, Math.random()*h, Math.random()*30+5, 2);
+  }
+}
+
+const SCRATCH_RADIUS = 42;      // pincel de rascado
+const REVEAL_THRESHOLD = 0.32;  // % de dorado eliminado para revelar
+let lastPos = null;
+
+function getPos(e){
+  const rect = scratchCanvas.getBoundingClientRect();
+  return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+}
+
+function scratchAt(x, y){
+  sctx.globalCompositeOperation = 'destination-out';
+  sctx.beginPath();
+  sctx.arc(x, y, SCRATCH_RADIUS, 0, Math.PI*2);
+  sctx.fill();
+}
+
+// Traza una línea continua de círculos entre el punto anterior y el actual,
+// para que no queden huecos sin rascar cuando el dedo/mouse se mueve rápido.
+function scratchLine(x0, y0, x1, y1){
+  const dist = Math.hypot(x1 - x0, y1 - y0);
+  const steps = Math.max(1, Math.ceil(dist / (SCRATCH_RADIUS * 0.5)));
+  for(let i = 0; i <= steps; i++){
+    const t = i / steps;
+    scratchAt(x0 + (x1 - x0) * t, y0 + (y1 - y0) * t);
+  }
+}
+
+function checkScratchProgress(){
+  const now = Date.now();
+  if(now - lastCheck < 120 || revealed) return;
+  lastCheck = now;
+  const w = scratchCanvas.width, h = scratchCanvas.height;
+  const data = sctx.getImageData(0, 0, w, h).data;
+  let clear = 0, sampled = 0;
+  for(let i = 3; i < data.length; i += 4 * 12){
+    sampled++;
+    if(data[i] < 40) clear++;
+  }
+  if(sampled > 0 && (clear / sampled) > REVEAL_THRESHOLD){
+    revealed = true;
+    finishScratch();
+  }
+}
+
+function finishScratch(){
+  showScreen('screen-lock');
+}
+
+scratchCanvas.addEventListener('pointerdown', e => {
+  scratching = true;
+  const p = getPos(e);
+  scratchAt(p.x, p.y);
+  lastPos = p;
+  checkScratchProgress();
+});
+scratchCanvas.addEventListener('pointermove', e => {
+  if(!scratching) return;
+  e.preventDefault();
+  const p = getPos(e);
+  if(lastPos){
+    scratchLine(lastPos.x, lastPos.y, p.x, p.y);
+  } else {
+    scratchAt(p.x, p.y);
+  }
+  lastPos = p;
+  checkScratchProgress();
+});
+window.addEventListener('pointerup', () => { scratching = false; lastPos = null; });
+window.addEventListener('pointercancel', () => { scratching = false; lastPos = null; });
+window.addEventListener('resize', sizeScratchCanvas);
+sizeScratchCanvas();
+
+/* ---------- TECLADO DE CONTRASEÑA ---------- */
+let buffer = '';
+const dots = document.querySelectorAll('.dot');
+const errorMsg = document.getElementById('errorMsg');
+const lockCard = document.getElementById('lockCard');
+
+function updateDots(){
+  dots.forEach((d, i) => d.classList.toggle('filled', i < buffer.length));
+}
+
+function pressKey(num){
+  if(buffer.length >= 4) return;
+  buffer += num;
+  updateDots();
+  if(buffer.length === 4){
+    setTimeout(checkPassword, 300);
+  }
+}
+
+function checkPassword(){
+  if(buffer === CONFIG.password){
+    goToWarp();
+  } else {
+    errorMsg.textContent = 'Contraseña incorrecta, intenta de nuevo';
+    lockCard.classList.add('shake');
+    setTimeout(() => {
+      lockCard.classList.remove('shake');
+      buffer = '';
+      updateDots();
+    }, 600);
+    setTimeout(() => errorMsg.textContent = '', 2200);
+  }
+}
+
+document.querySelectorAll('#keypad .key[data-num]').forEach(btn => {
+  btn.addEventListener('click', () => pressKey(btn.dataset.num));
+});
+document.getElementById('backspace').addEventListener('click', () => {
+  buffer = buffer.slice(0, -1);
+  updateDots();
+  errorMsg.textContent = '';
+});
+
+/* ---------- TRANSICIÓN TIPO "VIAJE EN EL TIEMPO" ---------- */
+function goToWarp(){
+  showScreen('screen-warp');
+  runWarp();
+}
+
+function runWarp(){
+  const canvas = document.getElementById('warpCanvas');
+  const wctx = canvas.getContext('2d');
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+
+  const cx = canvas.width / 2, cy = canvas.height / 2;
+  const stars = [];
+  const numStars = 350;
+  for(let i = 0; i < numStars; i++){
+    stars.push({
+      x: (Math.random() - 0.5) * canvas.width,
+      y: (Math.random() - 0.5) * canvas.height,
+      z: Math.random() * canvas.width
+    });
+  }
+
+  let speed = 3;
+  let frame = 0;
+  const maxFrames = 130;
+
+  wctx.fillStyle = '#020208';
+  wctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  function draw(){
+    wctx.fillStyle = 'rgba(2,2,8,0.4)';
+    wctx.fillRect(0, 0, canvas.width, canvas.height);
+    speed += 0.18;
+
+    stars.forEach(star => {
+      const prevZ = star.z;
+      star.z -= speed;
+      if(star.z <= 1){
+        star.z = canvas.width;
+        star.x = (Math.random() - 0.5) * canvas.width;
+        star.y = (Math.random() - 0.5) * canvas.height;
+      }
+      const k = 128 / star.z;
+      const sx = star.x * k + cx;
+      const sy = star.y * k + cy;
+      const prevK = 128 / prevZ;
+      const px = star.x * prevK + cx;
+      const py = star.y * prevK + cy;
+      const alpha = Math.min(1, 1 - star.z / canvas.width);
+
+      wctx.strokeStyle = `rgba(255, 224, 180, ${alpha})`;
+      wctx.lineWidth = alpha * 2.5;
+      wctx.beginPath();
+      wctx.moveTo(px, py);
+      wctx.lineTo(sx, sy);
+      wctx.stroke();
+    });
+
+    frame++;
+    if(frame < maxFrames){
+      requestAnimationFrame(draw);
+    } else {
+      showScreen('screen-final');
+    }
+  }
+  requestAnimationFrame(draw);
+}
+</script>
+</body>
+</html>
